@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Dashboard</h1>
+<div class="stats">
+  {% for key, label in [("invited","Invited"),("in_progress","In progress"),("completed","Completed"),("opted_out","Opted out"),("expired","Expired"),("invite_failed","Invite failed")] %}
+  <a class="stat" href="/admin/candidates?status={{ key }}"><b>{{ counts.get(key, 0) }}</b><span>{{ label }}</span></a>
+  {% endfor %}
+  <a class="stat {% if outbox.get('failed') %}bad{% endif %}" href="/admin/outbox"><b>{{ outbox.get('pending', 0) }} / {{ outbox.get('failed', 0) }}</b><span>Events pending / failed</span></a>
+</div>
+
+<div class="grid2">
+  <section class="card">
+    <h2>Setup checklist</h2>
+    <ul class="checklist">
+      {% for label, done, link in checklist %}
+      <li class="{{ 'done' if done else 'todo' }}">{% if link %}<a href="{{ link }}">{{ label }}</a>{% else %}{{ label }}{% endif %}</li>
+      {% endfor %}
+    </ul>
+  </section>
+  <section class="card">
+    <h2>Connection details</h2>
+    <dl class="kv">
+      <dt>WhatsApp webhook URL (Meta)</dt><dd><code class="copy">{{ webhook_url }}</code></dd>
+      <dt>API base URL (TA Portal)</dt><dd><code class="copy">{{ api_base }}</code></dd>
+      <dt>API description</dt><dd><a href="/api/v1/openapi.json">/api/v1/openapi.json</a></dd>
+    </dl>
+    <p class="muted small">Set the public HTTPS address in <a href="/admin/settings/general">General</a> if these show a local address.</p>
+  </section>
+</div>
+
+<section class="card">
+  <h2>Recent candidates</h2>
+  {% if recent %}
+  <table>
+    <thead><tr><th>Candidate</th><th>Position</th><th>Status</th><th>Progress</th><th>Updated</th></tr></thead>
+    <tbody>
+    {% for c in recent %}
+      <tr><td><a href="/admin/candidates/{{ c.id }}">{{ c.name or c.externalRef }}</a><br><small class="muted">{{ c.externalRef }} · {{ c.phoneMasked }}</small></td>
+      <td>{{ c.positionTitle or c.positionCode or '-' }}</td>
+      <td><span class="pill {{ c.status }}">{{ c.status.replace('_',' ') }}</span></td>
+      <td>{{ c.progress.answered }}/{{ c.progress.total }}</td><td class="small">{{ c.updatedAt }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p class="muted">No candidates yet. Try the <a href="/admin/simulator">Simulator</a>.</p>{% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Questions asked on WhatsApp</h1>
+<p class="muted">Asked in the order shown. Keys appear in the data sent to the TA Portal (e.g. <code>current_ctc</code>). Types check the answer: <b>money</b> reads amount + currency, <b>days</b> understands "2 months", <b>document</b> expects a file.</p>
+<form method="post" class="card">
+  <input type="hidden" name="csrf_token" value="{{ sess.csrf_token }}">
+  <div class="qlist">
+  {% for q in questions + [{'key': '', 'type': 'text', 'required': False, 'enabled': True, 'prompt_en': '', 'prompt_ar': ''}] %}
+  {% set i = loop.index0 %}
+  <fieldset class="q {% if not q.key %}new{% endif %}">
+    <legend>{% if q.key %}#{{ loop.index }} · {{ q.key }}{% else %}Add a new question{% endif %}</legend>
+    <div class="qrow">
+      <label>Order<input name="order_{{ i }}" type="number" value="{{ i }}" class="xs"></label>
+      <label>Key<input name="key" value="{{ q.key }}" pattern="[a-z][a-z0-9_]{1,40}" placeholder="e.g. visa_status"></label>
+      <label>Type<select name="type_{{ i }}">{% for t in types %}<option {% if t == q.type %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></label>
+      <label>Min<input name="min_{{ i }}" value="{{ q.min if q.min is defined else '' }}" class="xs"></label>
+      <label>Max<input name="max_{{ i }}" value="{{ q.max if q.max is defined else '' }}" class="xs"></label>
+      <label class="check"><input type="checkbox" name="enabled_{{ i }}" {% if q.enabled %}checked{% endif %}> Enabled</label>
+      <label class="check"><input type="checkbox" name="required_{{ i }}" {% if q.required %}checked{% endif %}> Required</label>
+      {% if q.type == 'date' or not q.key %}<label class="check"><input type="checkbox" name="future_only_{{ i }}" {% if q.future_only is not defined or q.future_only %}checked{% endif %}> Future dates only</label>{% endif %}
+      {% if q.key %}<label class="check danger-text"><input type="checkbox" name="delete_{{ i }}"> Delete</label>{% endif %}
+    </div>
+    <label>English prompt<textarea name="prompt_en_{{ i }}" rows="2" maxlength="1000">{{ q.prompt_en }}</textarea></label>
+    <label>Arabic prompt<textarea name="prompt_ar_{{ i }}" rows="2" dir="rtl" maxlength="1000">{{ q.prompt_ar }}</textarea></label>
+    <label>Choices (for type "choice", separated by |)<input name="choices_{{ i }}" value="{{ (q.choices or []) | join(' | ') }}"></label>
+  </fieldset>
+  {% endfor %}
+  </div>
+  <div class="actions"><button class="primary">Save questions</button></div>
+</form>
+<form method="post" action="/admin/questions/reset" data-confirm="Replace all questions with the defaults?">
+  <input type="hidden" name="csrf_token" value="{{ sess.csrf_token }}">
+  <button class="danger-outline">Reset to defaults</button>
+</form>
+{% endblock %}

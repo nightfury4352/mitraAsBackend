@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block content %}
+<p><a href="/admin/candidates">← Candidates</a></p>
+<h1>{{ c.name or '(no name yet)' }} <span class="pill {{ c.status }}">{{ c.status.replace('_',' ') }}</span></h1>
+<div class="grid2">
+  <section class="card">
+    <h2>Details</h2>
+    <dl class="kv">
+      <dt>MITRA id</dt><dd><code>{{ c.id }}</code></dd>
+      <dt>TA Portal ref</dt><dd>{{ c.externalRef }}{% if c.profileCode %} · {{ c.profileCode }}{% endif %}</dd>
+      <dt>Position</dt><dd>{{ c.positionTitle or '-' }} {% if c.positionCode %}({{ c.positionCode }}){% endif %}</dd>
+      <dt>Phone</dt><dd>+{{ c.phone }}</dd>
+      <dt>Language</dt><dd>{{ c.language }}</dd>
+      <dt>Conversation</dt><dd>{{ c.conversationState }} · {{ c.progress.answered }}/{{ c.progress.total }} answered</dd>
+      <dt>Invited / consent / completed</dt><dd class="small">{{ c.invitedAt or '-' }}<br>{{ c.consentAt or '-' }}<br>{{ c.completedAt or '-' }}</dd>
+    </dl>
+    <div class="row">
+      {% for action, label, cls, confirm in [("resend","Resend current message","", ""),("cancel","Cancel conversation","danger-outline","Cancel this conversation?"),("erase","Erase all data","danger","Permanently delete all data MITRA holds for this candidate? This cannot be undone.")] %}
+      <form method="post" action="/admin/candidates/{{ c.id }}/{{ action }}" {% if confirm %}data-confirm="{{ confirm }}"{% endif %}>
+        <input type="hidden" name="csrf_token" value="{{ sess.csrf_token }}"><button class="{{ cls }} sm">{{ label }}</button></form>
+      {% endfor %}
+    </div>
+  </section>
+  <section class="card">
+    <h2>Answers</h2>
+    <table class="compact">
+      {% for a in c.answers %}<tr><th>{{ a.key }}</th><td>{{ a.display if a.display is not none else '-' }}</td></tr>{% endfor %}
+    </table>
+    {% if c.documents %}<h3>Documents</h3><ul>
+      {% for d in c.documents %}<li><a href="/admin/candidates/{{ c.id }}/documents/{{ d.id }}">{{ d.fileName }}</a> <small class="muted">{{ (d.sizeBytes / 1024) | round(1) }} KB · {{ d.mimeType }}</small></li>{% endfor %}
+    </ul>{% endif %}
+  </section>
+</div>
+<div class="grid2">
+  <section class="card">
+    <h2>WhatsApp messages</h2>
+    <div class="chat">
+      {% for m in messages %}<div class="bubble {{ m.direction }}"><pre>{{ m.body }}</pre><small>{{ m.at }} · {{ m.status }}{% if m.error %} · {{ m.error }}{% endif %}</small></div>
+      {% else %}<p class="muted">No messages.</p>{% endfor %}
+    </div>
+  </section>
+  <section class="card">
+    <h2>Events to TA Portal</h2>
+    <table class="compact">
+      <thead><tr><th>Event</th><th>Status</th><th>Attempts</th></tr></thead>
+      {% for e in events %}<tr><td><a href="/admin/outbox/{{ e.id }}/preview">{{ e.event_type }}</a></td><td><span class="pill {{ e.status }}">{{ e.status }}</span></td><td>{{ e.attempts }}</td></tr>
+      {% else %}<tr><td colspan="3" class="muted">None yet.</td></tr>{% endfor %}
+    </table>
+  </section>
+</div>
+{% endblock %}

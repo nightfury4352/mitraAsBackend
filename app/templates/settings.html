@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ title }} settings</h1>
+<div class="tabs">{% for key, label in groups.items() %}<a href="/admin/settings/{{ key }}" class="{{ 'on' if key == group }}">{{ label }}</a>{% endfor %}<a href="/admin/questions">Questions</a><a href="/admin/api-clients">API keys</a></div>
+
+{% if group == 'whatsapp' %}
+<div class="card info">
+  <b>Meta setup in 3 steps</b>
+  <ol class="small">
+    <li>In Meta for Developers, open your app → WhatsApp → Configuration → Webhook. Callback URL: <code class="copy">{{ webhook_url }}</code></li>
+    <li>Verify token: <code class="copy">{{ reveal['whatsapp.verify_token'] }}</code> · subscribe to the <b>messages</b> field.</li>
+    <li>Create and get approval for the invitation template named below, then paste the phone number ID, a permanent access token and the app secret here and switch Mode to <b>live</b>.</li>
+  </ol>
+</div>
+{% elif group == 'ta' %}
+<div class="card info small">
+  MITRA posts signed JSON events to <code>base URL + events path</code>. The TA Portal verifies <code>X-Mitra-Signature</code> with the signing secret:
+  <code class="copy secret">{{ reveal['ta.hmac_secret'] }}</code>
+  &nbsp;See <b>docs/TA_PORTAL_INTEGRATION.md</b> for the payload and a Java verifier.
+</div>
+{% endif %}
+
+<form method="post" class="card form-grid">
+  <input type="hidden" name="csrf_token" value="{{ sess.csrf_token }}">
+  {% for f in fields %}{% set d = f.d %}
+  <div class="field">
+    {% if d.kind == 'bool' %}
+      <label class="check"><input type="checkbox" name="{{ d.key }}" {% if f.value %}checked{% endif %}> {{ d.label }}</label>
+    {% else %}
+      <label for="{{ d.key }}">{{ d.label }}</label>
+      {% if d.kind == 'secret' %}
+        <input id="{{ d.key }}" name="{{ d.key }}" type="password" autocomplete="new-password" placeholder="{{ '•••••••• set - leave blank to keep' if f.is_set else 'not set' }}">
+        {% if f.is_set and not d.generate %}<label class="check small"><input type="checkbox" name="{{ d.key }}__clear"> clear this value</label>{% endif %}
+      {% elif d.kind == 'choice' %}
+        <select id="{{ d.key }}" name="{{ d.key }}">{% for c in d.choices %}<option {% if c == f.value %}selected{% endif %}>{{ c }}</option>{% endfor %}</select>
+      {% elif d.kind == 'textarea' %}
+        <textarea id="{{ d.key }}" name="{{ d.key }}" rows="3" maxlength="1000">{{ f.value }}</textarea>
+      {% elif d.kind == 'int' %}
+        <input id="{{ d.key }}" name="{{ d.key }}" type="number" value="{{ f.value }}" {% if d.min is not none %}min="{{ d.min }}"{% endif %} {% if d.max is not none %}max="{{ d.max }}"{% endif %}>
+      {% else %}
+        <input id="{{ d.key }}" name="{{ d.key }}" value="{{ f.value }}" maxlength="500">
+      {% endif %}
+    {% endif %}
+    {% if d.help %}<small class="muted">{{ d.help }}</small>{% endif %}
+  </div>
+  {% endfor %}
+  {% if group == 'conversation' %}<p class="muted small">Placeholders: {name} {position} {org}</p>{% endif %}
+  <div class="actions"><button class="primary">Save</button></div>
+</form>
+
+<div class="row">
+  {% if group in ('whatsapp', 'ta') %}
+  <form method="post" action="/admin/test/{{ group }}" class="inline">
+    <input type="hidden" name="csrf_token" value="{{ sess.csrf_token }}">
+    <button>Test connection</button>
+  </form>
+  {% endif %}
+  {% for f in fields if f.d.generate %}
+  <form method="post" action="/admin/settings/{{ group }}/regenerate" class="inline" data-confirm="Generate a new '{{ f.d.label }}'? The other side must be updated or the connection stops working.">
+    <input type="hidden" name="csrf_token" value="{{ sess.csrf_token }}">
+    <input type="hidden" name="key" value="{{ f.d.key }}">
+    <button class="danger-outline">Regenerate {{ f.d.label | lower }}</button>
+  </form>
+  {% endfor %}
+</div>
+{% endblock %}

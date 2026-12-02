@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Outbox - events to the TA Portal</h1>
+{% if not enabled %}<div class="flash warn">Delivery to the TA Portal is switched off - events wait here. Switch it on in <a href="/admin/settings/ta">TA Portal settings</a>.</div>{% endif %}
+<div class="tabs">{% for key, label in [("","All"),("pending","Pending"),("delivered","Delivered"),("failed","Failed")] %}<a href="/admin/outbox{% if key %}?status={{ key }}{% endif %}" class="{{ 'on' if key == status }}">{{ label }}</a>{% endfor %}</div>
+<section class="card">
+  <table>
+    <thead><tr><th>#</th><th>Event</th><th>Candidate</th><th>Status</th><th>Attempts</th><th>Last result</th><th>Created</th><th></th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+    <tr><td>{{ r.id }}</td><td><a href="/admin/outbox/{{ r.id }}/preview">{{ r.event_type }}</a></td>
+      <td>{% if r.public_id %}<a href="/admin/candidates/{{ r.public_id }}">{{ r.public_id }}</a>{% else %}-{% endif %}</td>
+      <td><span class="pill {{ r.status }}">{{ r.status }}</span></td><td>{{ r.attempts }}</td>
+      <td class="small">{{ r.last_error or (r.last_http_status or '') }}{% if r.status == 'pending' and r.attempts %}<br>next: {{ r.next_attempt_at }}{% endif %}</td>
+      <td class="small">{{ r.created_at }}</td>
+      <td>{% if r.status != 'delivered' %}<form method="post" action="/admin/outbox/{{ r.id }}/retry"><input type="hidden" name="csrf_token" value="{{ sess.csrf_token }}"><button class="sm">Retry now</button></form>{% endif %}</td></tr>
+    {% else %}<tr><td colspan="8" class="muted">No events.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

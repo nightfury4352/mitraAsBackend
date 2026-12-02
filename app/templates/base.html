@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>{% block title %}MITRA Console{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+{% if sess %}
+<header class="top">
+  <a class="brand" href="/admin"><span class="logo">M</span> MITRA <small>backend console</small></a>
+  <nav>
+    <a href="/admin">Dashboard</a>
+    <a href="/admin/candidates">Candidates</a>
+    <a href="/admin/simulator">Simulator</a>
+    <details class="menu"><summary>Configuration</summary>
+      <div>
+        {% for key, label in groups.items() %}<a href="/admin/settings/{{ key }}">{{ label }}</a>{% endfor %}
+        <a href="/admin/questions">Questions</a>
+        <a href="/admin/api-clients">API keys</a>
+      </div>
+    </details>
+    <a href="/admin/outbox">Outbox</a>
+    <a href="/admin/audit">Audit</a>
+    <a href="/admin/account">{{ sess.username }}</a>
+    <form method="post" action="/admin/logout" class="inline">
+      <input type="hidden" name="csrf_token" value="{{ sess.csrf_token }}">
+      <button class="link">Sign out</button>
+    </form>
+  </nav>
+</header>
+{% if simulate %}<div class="banner">Simulate mode: no real WhatsApp messages are sent. Switch to live in <a href="/admin/settings/whatsapp">WhatsApp settings</a>.</div>{% endif %}
+{% endif %}
+<main class="{% block mainclass %}page{% endblock %}">
+  {% if flash %}<div class="flash {{ flash[0] }}">{{ flash[1] }}</div>{% endif %}
+  {% block content %}{% endblock %}
+</main>
+<footer>MITRA backend v{{ version }}</footer>
+</body>
+</html>

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>API keys</h1>
+<p class="muted">Each system that calls MITRA (normally the TA Portal) gets its own key. Requests are signed with HMAC-SHA256, expire after a few minutes and cannot be replayed. Base URL: <code class="copy">{{ api_base }}</code></p>
+
+{% if new_secret %}
+<div class="card warn">
+  <h2>Key created: {{ new_secret.name }}</h2>
+  <p><b>Copy the secret now - it will not be shown again.</b> Store it in the TA Portal configuration (not in source code).</p>
+  <dl class="kv"><dt>Key id</dt><dd><code class="copy">{{ new_secret.key_id }}</code></dd>
+  <dt>Secret</dt><dd><code class="copy secret">{{ new_secret.secret }}</code></dd></dl>
+</div>
+{% endif %}
+
+<section class="card">
+  <h2>Create a key</h2>
+  <form method="post" class="form-grid">
+    <input type="hidden" name="csrf_token" value="{{ sess.csrf_token }}">
+    <div class="field"><label>Name<input name="name" required maxlength="80" placeholder="TA Portal production"></label></div>
+    <div class="field"><label>Allowed source IPs (optional)<input name="ip_allowlist" placeholder="10.0.0.5, 10.0.1.0/24"></label>
+      <small class="muted">Recommended: the TA Portal server's address.</small></div>
+    <div class="field"><span class="lbl">Permissions</span>
+      {% for s, desc in scopes.items() %}<label class="check"><input type="checkbox" name="scopes" value="{{ s }}" checked> <code>{{ s }}</code> - {{ desc }}</label>{% endfor %}
+    </div>
+    <div class="actions"><button class="primary">Create key</button></div>
+  </form>
+</section>
+
+<section class="card">
+  <h2>Keys</h2>
+  <table>
+    <thead><tr><th>Name</th><th>Key id</th><th>Scopes</th><th>IPs</th><th>Last used</th><th></th></tr></thead>
+    <tbody>
+    {% for c in clients %}
+    <tr class="{{ '' if c.is_active else 'off' }}"><td>{{ c.name }}</td><td><code>{{ c.key_id }}</code></td><td class="small">{{ c.scopes }}</td>
+      <td class="small">{{ c.ip_allowlist or 'any' }}</td><td class="small">{{ c.last_used_at or 'never' }}</td>
+      <td>{% if c.is_active %}
+        <form method="post" action="/admin/api-clients/{{ c.id }}/revoke" data-confirm="Revoke {{ c.key_id }}? Calls using it will fail immediately.">
+          <input type="hidden" name="csrf_token" value="{{ sess.csrf_token }}"><button class="danger-outline sm">Revoke</button></form>
+      {% else %}<span class="muted small">revoked {{ c.revoked_at }}</span>{% endif %}</td></tr>
+    {% else %}<tr><td colspan="6" class="muted">No keys yet.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

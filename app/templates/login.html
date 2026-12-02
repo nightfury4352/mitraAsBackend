@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Sign in · MITRA{% endblock %}
+{% block mainclass %}auth{% endblock %}
+{% block content %}
+<div class="card narrow">
+  <div class="auth-head"><span class="logo big">M</span><h1>MITRA</h1><p class="muted">Backend console sign-in</p></div>
+  {% if created %}<div class="flash ok">Admin account created. Please sign in.</div>{% endif %}
+  {% if error %}<div class="flash error">{{ error }}</div>{% endif %}
+  <form method="post" action="/admin/login" autocomplete="on">
+    <label>User name<input name="username" required autofocus autocomplete="username" maxlength="40"></label>
+    <label>Password<input name="password" type="password" required autocomplete="current-password" maxlength="200"></label>
+    <button class="primary wide">Sign in</button>
+  </form>
+  <p class="muted small">Accounts lock for 15 minutes after 5 wrong passwords.</p>
+</div>
+{% endblock %}

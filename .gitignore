@@ -1,0 +1,20 @@
+# secrets and runtime data - never commit
+.env
+data/
+*.db
+*.db-wal
+*.db-shm
+master.key
+SETUP_CODE.txt
+uploads/
+
+# python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# editors / local tooling
+.vscode/
+.idea/
+.claude/settings.local.json

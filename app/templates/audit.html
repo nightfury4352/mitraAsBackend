@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Audit log</h1>
+<section class="card">
+  <table class="compact">
+    <thead><tr><th>When (UTC)</th><th>Who</th><th>Action</th><th>Target</th><th>Detail</th><th>IP</th></tr></thead>
+    <tbody>
+    {% for r in rows %}<tr><td class="small">{{ r.at }}</td><td>{{ r.actor }}</td><td><code>{{ r.action }}</code></td><td class="small">{{ r.target or '' }}</td><td class="small">{{ r.detail or '' }}</td><td class="small">{{ r.ip or '' }}</td></tr>
+    {% else %}<tr><td colspan="6" class="muted">Empty.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  <div class="row small">{% if page > 0 %}<a href="?page={{ page - 1 }}">← Newer</a>{% endif %}{% if rows|length == 100 %}<a href="?page={{ page + 1 }}">Older →</a>{% endif %}</div>
+</section>
+{% endblock %}

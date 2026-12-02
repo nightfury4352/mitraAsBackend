@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>WhatsApp simulator</h1>
+<p class="muted">Test the whole candidate conversation without Meta. Invite a test candidate, then reply as the candidate. Events still go to the outbox exactly as in live mode.</p>
+<div class="grid2 sim">
+  <section class="card">
+    <h2>1 · Invite a test candidate</h2>
+    <form method="post" action="/admin/simulator/invite" class="form-grid">
+      <input type="hidden" name="csrf_token" value="{{ sess.csrf_token }}">
+      <div class="field"><label>Phone (with country code)<input name="phone" required value="+966500000001"></label></div>
+      <div class="field"><label>Name<input name="name" value="Test Candidate"></label></div>
+      <div class="field"><label>TA ref (optional)<input name="externalRef" placeholder="auto"></label></div>
+      <div class="field"><label>Position code<input name="positionCode" value="MPC-2026-0001"></label></div>
+      <div class="field"><label>Position title<input name="positionTitle" value="Java Developer"></label></div>
+      <div class="field"><label>Language<select name="language"><option value="en">English</option><option value="ar">Arabic</option></select></label></div>
+      <div class="actions"><button class="primary">Send invitation</button></div>
+    </form>
+    <h2>Recent conversations</h2>
+    <ul class="plain">
+      {% for c in candidates %}<li><a href="/admin/simulator?cand={{ c.id }}" class="{{ 'on' if selected and selected.id == c.id }}">{{ c.name or c.externalRef }}</a> <span class="pill {{ c.status }}">{{ c.status.replace('_',' ') }}</span></li>{% endfor %}
+    </ul>
+  </section>
+  <section class="card phone">
+    {% if selected %}
+    <h2>2 · Chat as {{ selected.name or selected.externalRef }} <small class="muted">({{ selected.status }})</small></h2>
+    <div class="chat tall" id="chat">
+      {% for m in messages %}<div class="bubble {{ 'in' if m.direction == 'out' else 'out' }}"><pre>{{ m.body }}</pre><small>{{ m.at[11:19] }}</small></div>{% endfor %}
+    </div>
+    <form method="post" action="/admin/simulator/reply" enctype="multipart/form-data" class="reply">
+      <input type="hidden" name="csrf_token" value="{{ sess.csrf_token }}">
+      <input type="hidden" name="cand" value="{{ selected.id }}">
+      <input name="text" placeholder="Type the candidate's reply…" autofocus autocomplete="off">
+      <input type="file" name="file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" title="Attach a document">
+      <button class="primary">Send</button>
+    </form>
+    <p class="muted small">MITRA's messages are on the left, the candidate's replies on the right. <a href="/admin/candidates/{{ selected.id }}">Open candidate record →</a></p>
+    {% else %}
+    <p class="muted">Invite or pick a conversation to start chatting.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

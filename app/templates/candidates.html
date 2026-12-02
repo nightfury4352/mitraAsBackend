@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Candidates</h1>
+<div class="tabs">
+  {% for key, label in [("","All"),("invited","Invited"),("in_progress","In progress"),("completed","Completed"),("opted_out","Opted out"),("expired","Expired"),("invite_failed","Invite failed"),("cancelled","Cancelled")] %}
+  <a href="/admin/candidates{% if key %}?status={{ key }}{% endif %}" class="{{ 'on' if key == status }}">{{ label }}</a>
+  {% endfor %}
+</div>
+<section class="card">
+  <table>
+    <thead><tr><th>Candidate</th><th>TA ref</th><th>Position</th><th>Status</th><th>Progress</th><th>Updated</th></tr></thead>
+    <tbody>
+    {% for c in data.content %}
+      <tr><td><a href="/admin/candidates/{{ c.id }}">{{ c.name or '(no name yet)' }}</a><br><small class="muted">{{ c.phoneMasked }}</small></td>
+      <td>{{ c.externalRef }}</td><td>{{ c.positionTitle or c.positionCode or '-' }}</td>
+      <td><span class="pill {{ c.status }}">{{ c.status.replace('_',' ') }}</span></td>
+      <td>{{ c.progress.answered }}/{{ c.progress.total }}</td><td class="small">{{ c.updatedAt }}</td></tr>
+    {% else %}<tr><td colspan="6" class="muted">Nothing here.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  <div class="row small">
+    {% if not data.first %}<a href="?status={{ status }}&page={{ data.page - 1 }}">← Previous</a>{% endif %}
+    <span class="muted">Page {{ data.page + 1 }} of {{ [data.totalPages, 1] | max }} · {{ data.totalElements }} total</span>
+    {% if not data.last %}<a href="?status={{ status }}&page={{ data.page + 1 }}">Next →</a>{% endif %}
+  </div>
+</section>
+{% endblock %}

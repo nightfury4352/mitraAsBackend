@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Account & administrators</h1>
+<div class="grid2">
+  <section class="card">
+    <h2>Change my password</h2>
+    <form method="post" action="/admin/account/password">
+      <input type="hidden" name="csrf_token" value="{{ sess.csrf_token }}">
+      <label>Current password<input type="password" name="current" required autocomplete="current-password"></label>
+      <label>New password<input type="password" name="password" required autocomplete="new-password"></label>
+      <label>Repeat new password<input type="password" name="confirm" required autocomplete="new-password"></label>
+      <button class="primary">Change password</button>
+    </form>
+  </section>
+  <section class="card">
+    <h2>Add an administrator</h2>
+    <form method="post" action="/admin/account/admins" autocomplete="off">
+      <input type="hidden" name="csrf_token" value="{{ sess.csrf_token }}">
+      <label>User name<input name="username" required maxlength="40"></label>
+      <label>Temporary password<input type="password" name="password" required autocomplete="new-password"></label>
+      <button class="primary">Add admin</button>
+    </form>
+  </section>
+</div>
+<section class="card">
+  <h2>Administrators</h2>
+  <table>
+    <thead><tr><th>User</th><th>Status</th><th>Last sign-in</th><th>Created</th><th></th></tr></thead>
+    {% for a in admins %}
+    <tr><td>{{ a.username }}</td><td>{{ 'active' if a.is_active else 'disabled' }}</td><td class="small">{{ a.last_login_at or '-' }}</td><td class="small">{{ a.created_at }}</td>
+      <td>{% if a.id != sess.user_id %}<form method="post" action="/admin/account/admins/{{ a.id }}/toggle"><input type="hidden" name="csrf_token" value="{{ sess.csrf_token }}"><button class="sm {{ 'danger-outline' if a.is_active }}">{{ 'Disable' if a.is_active else 'Enable' }}</button></form>{% endif %}</td></tr>
+    {% endfor %}
+  </table>
+</section>
+{% endblock %}

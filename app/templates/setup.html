@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}First-time setup · MITRA{% endblock %}
+{% block mainclass %}auth{% endblock %}
+{% block content %}
+<div class="card narrow">
+  <div class="auth-head"><span class="logo big">M</span><h1>Welcome to MITRA</h1><p class="muted">Create the first administrator</p></div>
+  {% if error %}<div class="flash error">{{ error }}</div>{% endif %}
+  <p class="small">For security, enter the one-time setup code written on the server in:<br><code>{{ setup_file }}</code></p>
+  <form method="post" action="/admin/setup" autocomplete="off">
+    <label>Setup code<input name="setup_code" required maxlength="40" placeholder="XXXXXXXX-XXXXXXXX"></label>
+    <label>Admin user name<input name="username" required maxlength="40" autocomplete="username"></label>
+    <label>Password<input name="password" type="password" required autocomplete="new-password" maxlength="200"></label>
+    <label>Repeat password<input name="confirm" type="password" required autocomplete="new-password" maxlength="200"></label>
+    <p class="muted small">At least 12 characters with upper and lower case letters, a number and a symbol.</p>
+    <button class="primary wide">Create admin</button>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block content %}
+<p><a href="/admin/outbox">← Outbox</a></p>
+<h1>Event #{{ row.id }} · {{ row.event_type }} <span class="pill {{ row.status }}">{{ row.status }}</span></h1>
+<p class="muted">This is the JSON body MITRA sends (built from the latest data at send time).</p>
+<pre class="code">{{ payload }}</pre>
+{% endblock %}
